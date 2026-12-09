@@ -9,6 +9,8 @@ El proyecto incluye el diseño de hardware de bajo consumo, el emulador/ensambla
 ![EPROM](https://img.shields.io/badge/EPROM-1%20KB-blue)
 ![RAM](https://img.shields.io/badge/RAM-64%20B-blue)
 
+<p align="center"><img width="1280" src="https://github.com/maikelsz/TETRIS8747/blob/main/TETRIS8747.png" /></p>
+
 ## Estado del proyecto
 
 - [x] Diseño de hardware 10×18 con **3 integrados y 0 transistores**.
