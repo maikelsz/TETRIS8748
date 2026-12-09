@@ -23,7 +23,7 @@ El proyecto incluye el diseño de hardware de bajo consumo, el emulador/ensambla
 - [x] Marcador hexadecimal de 8 bits con saturación en `FF`.
 - [ ] Validación en hardware real.
 - [ ] Programador de 8748 seleccionado.
-- [ ] Mejoras post-v1 (panel de circuito, caja física y análisis de charlieplexing).
+- [ ] Mejoras post-v1 (panel de circuito, caja física).
 
 ## Métricas del firmware
 
