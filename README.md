@@ -59,6 +59,8 @@ El análisis completo, los cálculos de corriente, el mapa de pines y el presupu
 ## Uso del emulador
 
 1. Abre `tetris8748.html` en un navegador moderno. No necesita servidor ni conexión.
+O ir a este vínculo: <https://maikelsz.github.io/Tetris8748/Tetris8748.html>
+
 2. Pulsa **Ensamblar** (`Ctrl+Enter`) para cargar el fuente MCS-48 en la EPROM simulada. Al abrir la página se carga el firmware completo y se ejecuta.
 3. Usa **Run/Pausa** (`P`) o **Step** (`S`) para controlar la ejecución.
 4. Los botones de la placa o el teclado controlan el juego:
