@@ -1,0 +1,797 @@
+; TETRIS 8748 - listing
+; address  bytes                   source
+0000  24 00                         JMP START
+0003  93                            RETR
+0007  04 09                         JMP TICK
+0009  D5                            SEL RB1
+000A  AE                            MOV R6,A              ; guardar A
+000B  23 F6                         MOV A,#246            ; 10 ticks x 32 ciclos = 320 ciclos = 0,8 ms
+000D  62                            MOV T,A
+000E  23 80                         MOV A,#80H
+0010  02                            OUTL BUS,A
+0011  23 FC                         MOV A,#0FCH
+0013  3A                            OUTL P2,A
+0014  27                            CLR A
+0015  39                            OUTL P1,A
+0016  F8                            MOV A,R0
+0017  03 EE                         ADD A,#0EEH
+0019  F6 76                         JC  DIGIT
+001B  F8                            MOV A,R0
+001C  AC                            MOV R4,A              ; R4 = fila
+001D  03 20                         ADD A,#ROWLO
+001F  A9                            MOV R1,A
+0020  F1                            MOV A,@R1
+0021  AA                            MOV R2,A              ; R2 = columnas 0..7
+0022  27                            CLR A
+0023  AF                            MOV R7,A
+0024  C5                            SEL RB0
+0025  FB                            MOV A,R3
+0026  D5                            SEL RB1
+0027  C6 30                         JZ  PIECE_TOP
+0029  37                            CPL A
+002A  17                            INC A
+002B  6C                            ADD A,R4
+002C  E6 42                         JNC NO_PIECE
+002E  04 31                         JMP PIECE_INDEX
+0030  FC                            MOV A,R4
+0031  03 FD                         ADD A,#0FDH           ; i - 3
+0033  F6 42                         JC  NO_PIECE          ; i >= 3
+0035  03 03                         ADD A,#3              ; i = 0..2
+0037  AF                            MOV R7,A
+0038  6F                            ADD A,R7              ; 2*i
+0039  03 10                         ADD A,#PIECE
+003B  A9                            MOV R1,A
+003C  F1                            MOV A,@R1
+003D  4A                            ORL A,R2
+003E  AA                            MOV R2,A
+003F  19                            INC R1
+0040  F1                            MOV A,@R1
+0041  AF                            MOV R7,A
+0042  FC                            MOV A,R4
+0043  53 03                         ANL A,#03H
+0045  AD                            MOV R5,A
+0046  FC                            MOV A,R4
+0047  77                            RR A
+0048  77                            RR A
+0049  53 07                         ANL A,#07H
+004B  03 32                         ADD A,#ROWHI
+004D  A9                            MOV R1,A
+004E  F1                            MOV A,@R1
+004F  AB                            MOV R3,A
+0050  FD                            MOV A,R5
+0051  C6 59                         JZ  HI_DONE
+0053  FB                            MOV A,R3
+0054  77                            RR A
+0055  77                            RR A
+0056  AB                            MOV R3,A
+0057  ED 53                         DJNZ R5,HI_LOOP
+0059  FB                            MOV A,R3
+005A  53 03                         ANL A,#03H
+005C  4F                            ORL A,R7
+005D  53 03                         ANL A,#03H
+005F  47                            SWAP A
+0060  E7                            RL A
+0061  4C                            ORL A,R4
+0062  AB                            MOV R3,A
+0063  FC                            MOV A,R4
+0064  03 F0                         ADD A,#0F0H
+0066  E6 6D                         JNC ROW_LO
+0068  03 30                         ADD A,#ROWP2
+006A  E3                            MOVP3 A,@A
+006B  04 6F                         JMP ROW_P2
+006D  23 FC                         MOV A,#0FCH
+006F  3A                            OUTL P2,A
+0070  FA                            MOV A,R2
+0071  39                            OUTL P1,A
+0072  FB                            MOV A,R3
+0073  02                            OUTL BUS,A
+0074  04 9B                         JMP NEXT
+0076  AD                            MOV R5,A
+0077  C5                            SEL RB0
+0078  FC                            MOV A,R4
+0079  D5                            SEL RB1
+007A  AF                            MOV R7,A
+007B  FD                            MOV A,R5
+007C  C6 83                         JZ  DIGIT0
+007E  FF                            MOV A,R7
+007F  53 0F                         ANL A,#0FH
+0081  04 87                         JMP DIGIT_LOOKUP
+0083  FF                            MOV A,R7
+0084  47                            SWAP A
+0085  53 0F                         ANL A,#0FH
+0087  03 20                         ADD A,#FONT_LO
+0089  E3                            MOVP3 A,@A
+008A  37                            CPL A
+008B  39                            OUTL P1,A
+008C  23 80                         MOV A,#80H
+008E  02                            OUTL BUS,A
+008F  FD                            MOV A,R5
+0090  C6 96                         JZ  DIGIT_SEL0
+0092  23 FE                         MOV A,#0FEH
+0094  04 98                         JMP DIGIT_OUT
+0096  23 FD                         MOV A,#0FDH
+0098  3A                            OUTL P2,A
+0099  04 9B                         JMP NEXT
+009B  18                            INC R0
+009C  F8                            MOV A,R0
+009D  03 EC                         ADD A,#0ECH
+009F  E6 A8                         JNC NOWRAP
+00A1  27                            CLR A
+00A2  A8                            MOV R0,A
+00A3  B9 3B                         MOV R1,#FRAME         ; un frame completo cada 20 slots
+00A5  F1                            MOV A,@R1
+00A6  17                            INC A
+00A7  A1                            MOV @R1,A
+00A8  FE                            MOV A,R6
+00A9  93                            RETR
+00B0  AA                            MOV R2,A
+00B1  C6 DD                         JZ  PROW_OK
+00B3  FB                            MOV A,R3
+00B4  6E                            ADD A,R6
+00B5  AF                            MOV R7,A
+00B6  03 EE                         ADD A,#0EEH           ; fila - 18
+00B8  F6 DF                         JC  PROW_FAIL
+00BA  F8                            MOV A,R0
+00BB  AF                            MOV R7,A              ; contador de desplazamiento
+00BC  FA                            MOV A,R2
+00BD  B9 00                         MOV R1,#0             ; parte alta
+00BF  FF                            MOV A,R7
+00C0  C6 CC                         JZ  PROW_SH_DONE
+00C2  97                            CLR C
+00C3  FA                            MOV A,R2
+00C4  F7                            RLC A
+00C5  AA                            MOV R2,A
+00C6  F9                            MOV A,R1
+00C7  F7                            RLC A
+00C8  A9                            MOV R1,A
+00C9  CF                            DEC R7
+00CA  04 BF                         JMP PROW_SH
+00CC  F9                            MOV A,R1
+00CD  53 FC                         ANL A,#0FCH           ; solo caben 2 bits en la parte alta
+00CF  96 DF                         JNZ PROW_FAIL
+00D1  F9                            MOV A,R1
+00D2  AF                            MOV R7,A
+00D3  FE                            MOV A,R6
+00D4  E7                            RL A
+00D5  03 10                         ADD A,#PIECE
+00D7  A9                            MOV R1,A
+00D8  FA                            MOV A,R2
+00D9  A1                            MOV @R1,A
+00DA  19                            INC R1
+00DB  FF                            MOV A,R7
+00DC  A1                            MOV @R1,A
+00DD  27                            CLR A
+00DE  83                            RET
+00DF  23 01                         MOV A,#1
+00E1  83                            RET
+00E2  AA                            MOV R2,A
+00E3  77                            RR A
+00E4  77                            RR A
+00E5  53 07                         ANL A,#07H
+00E7  03 32                         ADD A,#ROWHI
+00E9  A9                            MOV R1,A
+00EA  F1                            MOV A,@R1
+00EB  A9                            MOV R1,A
+00EC  FA                            MOV A,R2
+00ED  53 03                         ANL A,#03H
+00EF  AF                            MOV R7,A
+00F0  C6 F8                         JZ  GH_DONE
+00F2  F9                            MOV A,R1
+00F3  77                            RR A
+00F4  77                            RR A
+00F5  A9                            MOV R1,A
+00F6  EF F2                         DJNZ R7,GH_SH
+00F8  F9                            MOV A,R1
+00F9  53 03                         ANL A,#03H
+00FB  83                            RET
+0100  35                            DIS TCNTI
+0101  15                            DIS I
+0102  23 FC                         MOV A,#0FCH
+0104  3A                            OUTL P2,A
+0105  27                            CLR A
+0106  39                            OUTL P1,A
+0107  23 80                         MOV A,#80H
+0109  02                            OUTL BUS,A
+010A  B9 3A                         MOV R1,#SEED
+010C  F1                            MOV A,@R1
+010D  AE                            MOV R6,A
+010E  27                            CLR A
+010F  B8 08                         MOV R0,#08H
+0111  BF 38                         MOV R7,#56
+0113  A0                            MOV @R0,A
+0114  18                            INC R0
+0115  EF 13                         DJNZ R7,CLR_ALL
+0117  AC                            MOV R4,A
+0118  27                            CLR A
+0119  62                            MOV T,A
+011A  55                            STRT T
+011B  BF 00                         MOV R7,#0
+011D  EF 1D                         DJNZ R7,SEED_DLY
+011F  42                            MOV A,T
+0120  DE                            XRL A,R6
+0121  B9 3A                         MOV R1,#SEED
+0123  A1                            MOV @R1,A
+0124  B9 39                         MOV R1,#GRAVITY
+0126  B1 18                         MOV @R1,#24
+0128  23 F6                         MOV A,#246
+012A  62                            MOV T,A
+012B  55                            STRT T
+012C  25                            EN TCNTI
+012D  74 9B                         CALL SPAWN
+012F  B9 3B                         MOV R1,#FRAME
+0131  F1                            MOV A,@R1
+0132  AF                            MOV R7,A
+0133  B9 3C                         MOV R1,#LASTFR
+0135  D1                            XRL A,@R1
+0136  C6 2F                         JZ  MAIN
+0138  FF                            MOV A,R7
+0139  A1                            MOV @R1,A
+013A  B9 39                         MOV R1,#GRAVITY
+013C  F1                            MOV A,@R1
+013D  07                            DEC A
+013E  A1                            MOV @R1,A
+013F  96 4B                         JNZ READ_BTN
+0141  B1 18                         MOV @R1,#24
+0143  34 E6                         CALL DO_DOWN
+0145  C6 4B                         JZ  READ_BTN
+0147  54 A1                         CALL LOCK
+0149  74 9B                         CALL SPAWN
+014B  0A                            IN A,P2
+014C  37                            CPL A
+014D  77                            RR A
+014E  77                            RR A
+014F  53 0F                         ANL A,#0FH
+0151  AF                            MOV R7,A
+0152  B9 38                         MOV R1,#LASTRAW
+0154  D1                            XRL A,@R1
+0155  96 9D                         JNZ NEW_RAW
+0157  B9 17                         MOV R1,#TMP5
+0159  FF                            MOV A,R7
+015A  A1                            MOV @R1,A
+015B  B9 37                         MOV R1,#PREVBTN
+015D  F1                            MOV A,@R1
+015E  37                            CPL A
+015F  5F                            ANL A,R7
+0160  C6 95                         JZ  UPDATE_PREV
+0162  B9 3F                         MOV R1,#TMP3
+0164  A1                            MOV @R1,A
+0165  B9 3F                         MOV R1,#TMP3
+0167  F1                            MOV A,@R1
+0168  53 01                         ANL A,#01H
+016A  C6 6E                         JZ  NO_LEFT
+016C  34 A3                         CALL DO_LEFT
+016E  B9 3F                         MOV R1,#TMP3
+0170  F1                            MOV A,@R1
+0171  53 02                         ANL A,#02H
+0173  C6 77                         JZ  NO_RIGHT
+0175  54 E7                         CALL DO_RIGHT
+0177  B9 3F                         MOV R1,#TMP3
+0179  F1                            MOV A,@R1
+017A  53 04                         ANL A,#04H
+017C  C6 80                         JZ  NO_ROT
+017E  34 BD                         CALL DO_ROT
+0180  B9 3F                         MOV R1,#TMP3
+0182  F1                            MOV A,@R1
+0183  53 08                         ANL A,#08H
+0185  C6 95                         JZ  UPDATE_PREV
+0187  34 E6                         CALL DO_DOWN
+0189  C6 91                         JZ  DOWN_OK
+018B  B9 39                         MOV R1,#GRAVITY
+018D  B1 01                         MOV @R1,#1
+018F  24 95                         JMP UPDATE_PREV
+0191  B9 39                         MOV R1,#GRAVITY
+0193  B1 18                         MOV @R1,#24
+0195  B9 17                         MOV R1,#TMP5
+0197  F1                            MOV A,@R1
+0198  B9 37                         MOV R1,#PREVBTN
+019A  A1                            MOV @R1,A
+019B  24 2F                         JMP MAIN
+019D  B9 38                         MOV R1,#LASTRAW
+019F  FF                            MOV A,R7
+01A0  A1                            MOV @R1,A
+01A1  24 2F                         JMP MAIN
+01A3  F8                            MOV A,R0
+01A4  C6 AE                         JZ  DL_NO
+01A6  C8                            DEC R0
+01A7  54 00                         CALL BUILD
+01A9  C6 B1                         JZ  DL_CHK
+01AB  18                            INC R0
+01AC  54 00                         CALL BUILD
+01AE  23 01                         MOV A,#1
+01B0  83                            RET
+01B1  54 53                         CALL COLLIDE
+01B3  C6 BB                         JZ  DL_OK
+01B5  18                            INC R0
+01B6  54 00                         CALL BUILD
+01B8  23 01                         MOV A,#1
+01BA  83                            RET
+01BB  27                            CLR A
+01BC  83                            RET
+01BD  FD                            MOV A,R5
+01BE  53 FC                         ANL A,#0FCH
+01C0  AA                            MOV R2,A
+01C1  FD                            MOV A,R5
+01C2  53 03                         ANL A,#03H
+01C4  17                            INC A
+01C5  53 03                         ANL A,#03H
+01C7  4A                            ORL A,R2
+01C8  AD                            MOV R5,A
+01C9  54 00                         CALL BUILD
+01CB  C6 CF                         JZ  DROT_CHK
+01CD  24 D3                         JMP DROT_UNDO
+01CF  54 53                         CALL COLLIDE
+01D1  C6 E4                         JZ  DROT_OK
+01D3  FD                            MOV A,R5
+01D4  53 FC                         ANL A,#0FCH
+01D6  AA                            MOV R2,A
+01D7  FD                            MOV A,R5
+01D8  53 03                         ANL A,#03H
+01DA  07                            DEC A
+01DB  53 03                         ANL A,#03H
+01DD  4A                            ORL A,R2
+01DE  AD                            MOV R5,A
+01DF  54 00                         CALL BUILD
+01E1  23 01                         MOV A,#1
+01E3  83                            RET
+01E4  27                            CLR A
+01E5  83                            RET
+01E6  1B                            INC R3
+01E7  54 00                         CALL BUILD
+01E9  C6 F1                         JZ  DD_CHK
+01EB  CB                            DEC R3
+01EC  54 00                         CALL BUILD
+01EE  23 01                         MOV A,#1
+01F0  83                            RET
+01F1  54 53                         CALL COLLIDE
+01F3  C6 F7                         JZ  DD_OK
+01F5  24 EB                         JMP DD_UNDO
+01F7  27                            CLR A
+01F8  83                            RET
+0200  F8                            MOV A,R0
+0201  03 F6                         ADD A,#0F6H           ; x - 10
+0203  F6 50                         JC  BUILD_FAIL
+0205  27                            CLR A
+0206  B9 10                         MOV R1,#PIECE
+0208  BF 06                         MOV R7,#6
+020A  A1                            MOV @R1,A
+020B  19                            INC R1
+020C  EF 0A                         DJNZ R7,BUILD_CLR
+020E  FD                            MOV A,R5
+020F  6D                            ADD A,R5              ; offset = 2*(tipo*4+rot)
+0210  AE                            MOV R6,A
+0211  E3                            MOVP3 A,@A
+0212  B9 3D                         MOV R1,#TMP1
+0214  A1                            MOV @R1,A
+0215  FE                            MOV A,R6
+0216  17                            INC A
+0217  E3                            MOVP3 A,@A
+0218  B9 3E                         MOV R1,#TMP2
+021A  A1                            MOV @R1,A
+021B  B9 3D                         MOV R1,#TMP1
+021D  F1                            MOV A,@R1
+021E  53 07                         ANL A,#07H
+0220  BE 00                         MOV R6,#0
+0222  14 B0                         CALL PLACE_ROW
+0224  96 50                         JNZ BUILD_FAIL
+0226  B9 3D                         MOV R1,#TMP1
+0228  F1                            MOV A,@R1
+0229  77                            RR A
+022A  77                            RR A
+022B  77                            RR A
+022C  53 07                         ANL A,#07H
+022E  BE 01                         MOV R6,#1
+0230  14 B0                         CALL PLACE_ROW
+0232  96 50                         JNZ BUILD_FAIL
+0234  B9 3D                         MOV R1,#TMP1
+0236  F1                            MOV A,@R1
+0237  77                            RR A
+0238  77                            RR A
+0239  77                            RR A
+023A  77                            RR A
+023B  77                            RR A
+023C  77                            RR A
+023D  53 03                         ANL A,#03H
+023F  AA                            MOV R2,A
+0240  B9 3E                         MOV R1,#TMP2
+0242  F1                            MOV A,@R1
+0243  53 01                         ANL A,#01H
+0245  E7                            RL A
+0246  E7                            RL A
+0247  4A                            ORL A,R2
+0248  BE 02                         MOV R6,#2
+024A  14 B0                         CALL PLACE_ROW
+024C  96 50                         JNZ BUILD_FAIL
+024E  27                            CLR A
+024F  83                            RET
+0250  23 01                         MOV A,#1
+0252  83                            RET
+0253  BE 00                         MOV R6,#0
+0255  FE                            MOV A,R6
+0256  E7                            RL A
+0257  03 10                         ADD A,#PIECE
+0259  A9                            MOV R1,A
+025A  F1                            MOV A,@R1
+025B  AA                            MOV R2,A              ; pieza, columnas 0..7
+025C  19                            INC R1
+025D  F1                            MOV A,@R1
+025E  AF                            MOV R7,A              ; pieza, columnas 8..9
+025F  FA                            MOV A,R2
+0260  4F                            ORL A,R7
+0261  C6 96                         JZ  C_NEXT
+0263  FB                            MOV A,R3
+0264  6E                            ADD A,R6
+0265  B9 3E                         MOV R1,#TMP2
+0267  A1                            MOV @R1,A             ; fila del tablero
+0268  03 EE                         ADD A,#0EEH
+026A  F6 9E                         JC  C_FAIL
+026C  B9 3E                         MOV R1,#TMP2
+026E  F1                            MOV A,@R1
+026F  03 20                         ADD A,#ROWLO
+0271  A9                            MOV R1,A
+0272  F1                            MOV A,@R1
+0273  5A                            ANL A,R2
+0274  96 9E                         JNZ C_FAIL
+0276  B9 3E                         MOV R1,#TMP2
+0278  F1                            MOV A,@R1
+0279  77                            RR A
+027A  77                            RR A
+027B  53 07                         ANL A,#07H
+027D  03 32                         ADD A,#ROWHI
+027F  A9                            MOV R1,A
+0280  F1                            MOV A,@R1
+0281  AA                            MOV R2,A
+0282  B9 3E                         MOV R1,#TMP2
+0284  F1                            MOV A,@R1
+0285  53 03                         ANL A,#03H
+0287  A9                            MOV R1,A
+0288  C6 90                         JZ  C_HI_MASK
+028A  FA                            MOV A,R2
+028B  77                            RR A
+028C  77                            RR A
+028D  AA                            MOV R2,A
+028E  E9 8A                         DJNZ R1,C_HI_SH
+0290  FA                            MOV A,R2
+0291  53 03                         ANL A,#03H
+0293  5F                            ANL A,R7
+0294  96 9E                         JNZ C_FAIL
+0296  1E                            INC R6
+0297  FE                            MOV A,R6
+0298  D3 03                         XRL A,#03H
+029A  96 55                         JNZ C_LOOP
+029C  27                            CLR A
+029D  83                            RET
+029E  23 01                         MOV A,#1
+02A0  83                            RET
+02A1  BE 00                         MOV R6,#0
+02A3  FE                            MOV A,R6
+02A4  E7                            RL A
+02A5  03 10                         ADD A,#PIECE
+02A7  A9                            MOV R1,A
+02A8  F1                            MOV A,@R1
+02A9  AA                            MOV R2,A              ; pieza, columnas 0..7
+02AA  19                            INC R1
+02AB  F1                            MOV A,@R1
+02AC  B9 3D                         MOV R1,#TMP1
+02AE  A1                            MOV @R1,A             ; pieza, columnas 8..9
+02AF  FA                            MOV A,R2
+02B0  B9 3D                         MOV R1,#TMP1
+02B2  41                            ORL A,@R1
+02B3  C6 D5                         JZ  L_NEXT
+02B5  FB                            MOV A,R3
+02B6  6E                            ADD A,R6
+02B7  B9 3E                         MOV R1,#TMP2
+02B9  A1                            MOV @R1,A
+02BA  B9 3E                         MOV R1,#TMP2
+02BC  F1                            MOV A,@R1
+02BD  03 20                         ADD A,#ROWLO
+02BF  A9                            MOV R1,A
+02C0  F1                            MOV A,@R1
+02C1  4A                            ORL A,R2
+02C2  A1                            MOV @R1,A
+02C3  B9 3E                         MOV R1,#TMP2
+02C5  F1                            MOV A,@R1
+02C6  14 E2                         CALL GET_HI
+02C8  AF                            MOV R7,A
+02C9  B9 3D                         MOV R1,#TMP1
+02CB  F1                            MOV A,@R1
+02CC  53 03                         ANL A,#03H
+02CE  4F                            ORL A,R7
+02CF  AF                            MOV R7,A
+02D0  B9 3E                         MOV R1,#TMP2
+02D2  F1                            MOV A,@R1
+02D3  74 D6                         CALL SET_HI
+02D5  1E                            INC R6
+02D6  FE                            MOV A,R6
+02D7  D3 03                         XRL A,#03H
+02D9  96 A3                         JNZ L_ROW
+02DB  27                            CLR A
+02DC  B9 10                         MOV R1,#PIECE
+02DE  BF 06                         MOV R7,#6
+02E0  A1                            MOV @R1,A
+02E1  19                            INC R1
+02E2  EF E0                         DJNZ R7,L_CLR
+02E4  74 3A                         CALL CLEAR_LINES
+02E6  83                            RET
+02E7  F8                            MOV A,R0
+02E8  03 F7                         ADD A,#0F7H           ; x - 9
+02EA  F6 F4                         JC  DR_NO
+02EC  18                            INC R0
+02ED  54 00                         CALL BUILD
+02EF  C6 F7                         JZ  DR_CHK
+02F1  C8                            DEC R0
+02F2  54 00                         CALL BUILD
+02F4  23 01                         MOV A,#1
+02F6  83                            RET
+02F7  54 53                         CALL COLLIDE
+02F9  C6 FD                         JZ  DR_OK
+02FB  44 F1                         JMP DR_UNDO
+02FD  27                            CLR A
+02FE  83                            RET
+0300  C9 00                         DB 0C9H,000H          ; L rot 0
+0302  0F 00                         DB 00FH,000H          ; L rot 1
+0304  26 01                         DB 026H,001H          ; L rot 2
+0306  E0 01                         DB 0E0H,001H          ; L rot 3
+0308  38 00                         DB 038H,000H          ; I rot 0
+030A  49 00                         DB 049H,000H          ; I rot 1 (columna izquierda: alcanza x=0)
+030C  38 00                         DB 038H,000H          ; I rot 2
+030E  49 00                         DB 049H,000H          ; I rot 3 (columna izquierda: alcanza x=0)
+0310  BA 00                         DB 0BAH,000H          ; + rot 0
+0312  BA 00                         DB 0BAH,000H          ; + rot 1
+0314  BA 00                         DB 0BAH,000H          ; + rot 2
+0316  BA 00                         DB 0BAH,000H          ; + rot 3
+0318  1B 00                         DB 01BH,000H          ; cuadrado rot 0
+031A  1B 00                         DB 01BH,000H          ; cuadrado rot 1
+031C  1B 00                         DB 01BH,000H          ; cuadrado rot 2
+031E  1B 00                         DB 01BH,000H          ; cuadrado rot 3
+0320  3F 06 5B 4F 66 6D 7D 07          DB 03FH,006H,05BH,04FH,066H,06DH,07DH,007H
+0328  7F 6F 77 7C 39 5E 79 71          DB 07FH,06FH,077H,07CH,039H,05EH,079H,071H
+0330  BC 7C                         DB 0BCH,07CH
+0332  FC F3 CF 3F                   DB 0FCH,0F3H,0CFH,03FH
+0336  03 03 03 04                   DB 003H,003H,003H,004H
+033A  BE 11                         MOV R6,#17
+033C  FE                            MOV A,R6
+033D  03 20                         ADD A,#ROWLO
+033F  A9                            MOV R1,A
+0340  F1                            MOV A,@R1
+0341  37                            CPL A
+0342  96 94                         JNZ CL_NEXT
+0344  FE                            MOV A,R6
+0345  14 E2                         CALL GET_HI
+0347  D3 03                         XRL A,#03H
+0349  96 94                         JNZ CL_NEXT
+034B  1C                            INC R4
+034C  FC                            MOV A,R4
+034D  96 50                         JNZ CL_SCORED
+034F  CC                            DEC R4                ; saturar en FF, sin dar la vuelta a 00
+0350  FE                            MOV A,R6
+0351  C6 8D                         JZ  CL_TOP
+0353  B9 3D                         MOV R1,#TMP1
+0355  FE                            MOV A,R6
+0356  07                            DEC A
+0357  A1                            MOV @R1,A
+0358  B9 3D                         MOV R1,#TMP1
+035A  F1                            MOV A,@R1
+035B  03 20                         ADD A,#ROWLO
+035D  A9                            MOV R1,A
+035E  F1                            MOV A,@R1
+035F  AA                            MOV R2,A
+0360  B9 3D                         MOV R1,#TMP1
+0362  F1                            MOV A,@R1
+0363  17                            INC A
+0364  03 20                         ADD A,#ROWLO
+0366  A9                            MOV R1,A
+0367  FA                            MOV A,R2
+0368  A1                            MOV @R1,A
+0369  B9 3D                         MOV R1,#TMP1
+036B  F1                            MOV A,@R1
+036C  17                            INC A
+036D  B9 3E                         MOV R1,#TMP2
+036F  A1                            MOV @R1,A
+0370  B9 3D                         MOV R1,#TMP1
+0372  F1                            MOV A,@R1
+0373  14 E2                         CALL GET_HI
+0375  AF                            MOV R7,A
+0376  B9 3E                         MOV R1,#TMP2
+0378  F1                            MOV A,@R1
+0379  74 D6                         CALL SET_HI
+037B  B9 3D                         MOV R1,#TMP1
+037D  F1                            MOV A,@R1
+037E  C6 84                         JZ  CL_CLEAR0
+0380  07                            DEC A
+0381  A1                            MOV @R1,A
+0382  64 58                         JMP CL_SHIFT
+0384  27                            CLR A
+0385  B9 20                         MOV R1,#ROWLO
+0387  A1                            MOV @R1,A
+0388  AF                            MOV R7,A
+0389  74 D6                         CALL SET_HI
+038B  64 3C                         JMP CL_CHECK
+038D  27                            CLR A
+038E  B9 20                         MOV R1,#ROWLO
+0390  A1                            MOV @R1,A
+0391  AF                            MOV R7,A
+0392  74 D6                         CALL SET_HI
+0394  FE                            MOV A,R6
+0395  C6 9A                         JZ  CL_DONE
+0397  CE                            DEC R6
+0398  64 3C                         JMP CL_CHECK
+039A  83                            RET
+039B  B9 3A                         MOV R1,#SEED
+039D  F1                            MOV A,@R1
+039E  AF                            MOV R7,A              ; semilla anterior: guarda el tipo previo
+039F  F1                            MOV A,@R1
+03A0  AA                            MOV R2,A
+03A1  6A                            ADD A,R2              ; 2*s
+03A2  6A                            ADD A,R2              ; 3*s
+03A3  6A                            ADD A,R2              ; 4*s
+03A4  6A                            ADD A,R2              ; 5*s
+03A5  17                            INC A                 ; 5*s+1
+03A6  A1                            MOV @R1,A
+03A7  AA                            MOV R2,A              ; semilla nueva
+03A8  DF                            XRL A,R7
+03A9  53 C0                         ANL A,#0C0H           ; mismo tipo que la pieza anterior?
+03AB  C6 9F                         JZ  SPAWN_ROLL        ; repetir hasta que cambie
+03AD  FA                            MOV A,R2
+03AE  47                            SWAP A
+03AF  77                            RR A
+03B0  77                            RR A
+03B1  53 03                         ANL A,#03H            ; tipo 0..3 de los bits 6-7
+03B3  AD                            MOV R5,A
+03B4  03 36                         ADD A,#SPAWNX
+03B6  E3                            MOVP3 A,@A
+03B7  A8                            MOV R0,A
+03B8  FD                            MOV A,R5
+03B9  E7                            RL A
+03BA  E7                            RL A
+03BB  AD                            MOV R5,A
+03BC  BB 00                         MOV R3,#0
+03BE  B9 39                         MOV R1,#GRAVITY
+03C0  B1 18                         MOV @R1,#24
+03C2  54 00                         CALL BUILD
+03C4  96 CB                         JNZ GAME_OVER
+03C6  54 53                         CALL COLLIDE
+03C8  96 CB                         JNZ GAME_OVER
+03CA  83                            RET
+03CB  27                            CLR A
+03CC  B9 10                         MOV R1,#PIECE
+03CE  BF 06                         MOV R7,#6
+03D0  A1                            MOV @R1,A
+03D1  19                            INC R1
+03D2  EF D0                         DJNZ R7,GO_CLR
+03D4  64 D4                         JMP GO_HALT
+03D6  B9 16                         MOV R1,#TMP4
+03D8  A1                            MOV @R1,A             ; fila; R1 queda apuntando a TMP4
+03D9  FF                            MOV A,R7
+03DA  53 03                         ANL A,#03H
+03DC  AF                            MOV R7,A
+03DD  F1                            MOV A,@R1
+03DE  53 03                         ANL A,#03H
+03E0  AA                            MOV R2,A
+03E1  C6 E9                         JZ  SH_READY
+03E3  FF                            MOV A,R7
+03E4  E7                            RL A
+03E5  E7                            RL A
+03E6  AF                            MOV R7,A
+03E7  EA E3                         DJNZ R2,SH_SH
+03E9  F1                            MOV A,@R1
+03EA  53 03                         ANL A,#03H
+03EC  03 32                         ADD A,#HIMASK
+03EE  E3                            MOVP3 A,@A
+03EF  AA                            MOV R2,A
+03F0  F1                            MOV A,@R1
+03F1  77                            RR A
+03F2  77                            RR A
+03F3  53 07                         ANL A,#07H
+03F5  03 32                         ADD A,#ROWHI
+03F7  A9                            MOV R1,A
+03F8  F1                            MOV A,@R1
+03F9  5A                            ANL A,R2
+03FA  4F                            ORL A,R7
+03FB  A1                            MOV @R1,A
+03FC  83                            RET
+
+; símbolos
+; TICK                 = 0x0009
+; PIECE                = 0x0010
+; TMP4                 = 0x0016
+; TMP5                 = 0x0017
+; FONT_LO              = 0x0020
+; ROWLO                = 0x0020
+; PIECE_TOP            = 0x0030
+; ROWP2                = 0x0030
+; PIECE_INDEX          = 0x0031
+; HIMASK               = 0x0032
+; ROWHI                = 0x0032
+; SPAWNX               = 0x0036
+; PREVBTN              = 0x0037
+; LASTRAW              = 0x0038
+; GRAVITY              = 0x0039
+; SEED                 = 0x003A
+; FRAME                = 0x003B
+; LASTFR               = 0x003C
+; TMP1                 = 0x003D
+; TMP2                 = 0x003E
+; TMP3                 = 0x003F
+; NO_PIECE             = 0x0042
+; HI_LOOP              = 0x0053
+; HI_DONE              = 0x0059
+; ROW_LO               = 0x006D
+; ROW_P2               = 0x006F
+; DIGIT                = 0x0076
+; DIGIT0               = 0x0083
+; DIGIT_LOOKUP         = 0x0087
+; DIGIT_SEL0           = 0x0096
+; DIGIT_OUT            = 0x0098
+; NEXT                 = 0x009B
+; NOWRAP               = 0x00A8
+; PLACE_ROW            = 0x00B0
+; PROW_SH              = 0x00BF
+; PROW_SH_DONE         = 0x00CC
+; PROW_OK              = 0x00DD
+; PROW_FAIL            = 0x00DF
+; GET_HI               = 0x00E2
+; GH_SH                = 0x00F2
+; GH_DONE              = 0x00F8
+; START                = 0x0100
+; CLR_ALL              = 0x0113
+; SEED_DLY             = 0x011D
+; MAIN                 = 0x012F
+; READ_BTN             = 0x014B
+; NO_LEFT              = 0x016E
+; NO_RIGHT             = 0x0177
+; NO_ROT               = 0x0180
+; DOWN_OK              = 0x0191
+; UPDATE_PREV          = 0x0195
+; INPUT_END            = 0x019B
+; NEW_RAW              = 0x019D
+; DO_LEFT              = 0x01A3
+; DL_NO                = 0x01AE
+; DL_CHK               = 0x01B1
+; DL_OK                = 0x01BB
+; DO_ROT               = 0x01BD
+; DROT_CHK             = 0x01CF
+; DROT_UNDO            = 0x01D3
+; DROT_OK              = 0x01E4
+; DO_DOWN              = 0x01E6
+; DD_UNDO              = 0x01EB
+; DD_CHK               = 0x01F1
+; DD_OK                = 0x01F7
+; BUILD                = 0x0200
+; BUILD_CLR            = 0x020A
+; BUILD_FAIL           = 0x0250
+; COLLIDE              = 0x0253
+; C_LOOP               = 0x0255
+; C_HI_SH              = 0x028A
+; C_HI_MASK            = 0x0290
+; C_NEXT               = 0x0296
+; C_FAIL               = 0x029E
+; LOCK                 = 0x02A1
+; L_ROW                = 0x02A3
+; L_NEXT               = 0x02D5
+; L_CLR                = 0x02E0
+; DO_RIGHT             = 0x02E7
+; DR_UNDO              = 0x02F1
+; DR_NO                = 0x02F4
+; DR_CHK               = 0x02F7
+; DR_OK                = 0x02FD
+; PIECES               = 0x0300
+; FONT                 = 0x0320
+; ROWP2_TAB            = 0x0330
+; HIMASKS              = 0x0332
+; SPAWNX_TAB           = 0x0336
+; CLEAR_LINES          = 0x033A
+; CL_CHECK             = 0x033C
+; CL_SCORED            = 0x0350
+; CL_SHIFT             = 0x0358
+; CL_CLEAR0            = 0x0384
+; CL_TOP               = 0x038D
+; CL_NEXT              = 0x0394
+; CL_DONE              = 0x039A
+; SPAWN                = 0x039B
+; SPAWN_ROLL           = 0x039F
+; GAME_OVER            = 0x03CB
+; GO_CLR               = 0x03D0
+; GO_HALT              = 0x03D4
+; SET_HI               = 0x03D6
+; SH_SH                = 0x03E3
+; SH_READY             = 0x03E9
